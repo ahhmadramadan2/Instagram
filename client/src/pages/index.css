@@ -1,0 +1,98 @@
+/* Layout */
+.login-container {
+  display: flex;
+  align-items: center;         /* vertically center */
+  justify-content: center;     /* center when image is hidden */
+  gap: 48px;                   /* space between image and box */
+  min-height: 100vh;
+  width: 100%;
+  background-color: white;
+  padding: 24px;              
+}
+
+
+.login-box {
+  background-color: white;
+  padding: 40px;
+  width: 100%;
+  max-width: 35%;     
+  text-align: center;
+
+}
+
+
+.left-img {
+  flex: 0 1 500px;             /* can shrink, target ~500px */
+  width: 40%;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  margin: 0;                   
+}
+
+
+body,* { caret-color: transparent; }
+input, textarea {
+  caret-color: auto;
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  background-color: #fafafae6;
+  font-size: 11px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  background-color: rgb(74, 93, 249);
+  color: white;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { background-color: rgb(65, 80, 247); }
+
+
+.divider {
+   display: flex;
+    align-items: center;
+    text-align: center; 
+    font-size: 12px; 
+    margin: 20px 0; }
+.divider::before, .divider::after { content: ""; flex: 1; border-bottom: 1px solid #dbdbdb; }
+.divider:not(:empty)::before { margin-right: 20px; }
+.divider:not(:empty)::after { margin-left: 20px; }
+
+.facebook-login { background-color: transparent; color: #4d90fa; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.facebook-login:hover { background-color: inherit; }
+.forgot-password { display: block; margin-top: 6px; margin-bottom: 50px; color: #00376b; text-decoration: none; font-size: 14px; font-weight: 600; }
+.forgot-password:hover { text-decoration: underline; }
+.signup-link { color: #4a20f5; font-weight: 550; text-decoration: none; cursor: pointer; }
+.facebook-icon { font-size: 20px; }
+
+.logo-text {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  border-radius: 5px;
+  margin: 0 auto 35px;        
+  display: block;
+  object-fit: cover;
+}
+
+
+@media (max-width: 900px) {
+  .left-img { display: none; }      
+  .login-container { padding: 16px; justify-content: center; }
+  .login-box {
+    width: 100%;                     
+    max-width: 420px;               
+    padding: 28px;                  
+  }
+}
+

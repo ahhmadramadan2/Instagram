@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  posts        Post[]
+  stories      Story[]
+
+  @@map("users")
+}
+
+model Post {
+  id             Int      @id @default(autoincrement())
+  authorId       Int      @map("author_id")
+  caption        String?
+  imageUrls      String[] @map("image_urls")
+  imageCaptions  String[] @default([]) @map("image_captions")
+  likesCount     Int      @default(0) @map("likes_count")
+  commentsCount  Int      @default(0) @map("comments_count")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  author         User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId, createdAt(sort: Desc)], map: "idx_posts_author_created")
+  @@map("posts")
+}
+
+model Story {
+  id         Int      @id @default(autoincrement())
+  authorId   Int      @map("author_id")
+  imageUrl   String   @map("image_url")
+  caption    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  expiresAt  DateTime @map("expires_at")
+
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt], map: "idx_stories_expiring")
+  @@map("stories")
+}
