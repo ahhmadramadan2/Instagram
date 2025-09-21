@@ -1,11 +1,14 @@
-// server.js — Express + pg (no Prisma), CommonJS
-// server/server.js
+
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const feedRoutes = require('./routes/feed');
+const storiesRoutes = require('./routes/stories');
+const { requestLogger } = require('./middleware/logger');
+const postsRouter = require("./routes/posts");
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev_secret_change_me";
 
@@ -14,14 +17,24 @@ const app = express();
 // --- middleware
 app.use(cors({ origin: ["http://localhost:5173"], credentials: true }));
 app.use(express.json({ limit: "25mb" }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true ,limit: '25mb'}));
+
+
+app.use(requestLogger);
+
+// routes
+app.use('/api/feed', feedRoutes);
+app.use('/api/stories', storiesRoutes);
+app.use("/api/posts", postsRouter);
 
 // tiny request logger (dev)
-app.use((req, _res, next) => {
-  const len = req.headers["content-length"] || 0;
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url} ct=${req.headers["content-type"]} len=${len}`);
+app.use((req, res, next) => {
+  const ct = req.headers['content-type'] || '-';
+  const len = req.headers['content-length'] || 0;
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ct=${ct} len=${len}`);
   next();
 });
+
 
 // ---- Postgres pool ----
 const pool = new Pool({

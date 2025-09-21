@@ -3,9 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import type { Story } from "../types";
 
 type StoryViewerProps = {
-  stories: Story[] | any[];
+  stories: Story[];
   onSeen: (id: string) => void;
-  onDeleteStory?: (id: string) => void;
+  onDeleteStory?: (id: string) => Promise<void> | void;
 };
 
 function guessMediaType(url: string) {
@@ -20,19 +20,18 @@ export default function StoryViewer({
   onSeen,
   onDeleteStory,
 }: StoryViewerProps) {
-  const { storyId } = useParams();
+  const { storyId } = useParams<{ storyId: string }>();
   const navigate = useNavigate();
 
+  // normalize IDs as strings to avoid mismatch
   const idx = useMemo(
-    () => stories.findIndex((s) => s.id === storyId),
+    () => stories.findIndex((s) => String(s.id) === String(storyId)),
     [stories, storyId]
   );
   const story = idx >= 0 ? stories[idx] : null;
 
   const mediaUrl = story
-    ? story.mediaUrl ??
-      story.imageUrl ??
-      (typeof story.url === "string" ? story.url : "")
+    ? story.mediaUrl ?? (typeof story.url === "string" ? story.url : "")
     : "";
   const mediaType = story?.mediaType ?? guessMediaType(mediaUrl);
 
@@ -48,15 +47,16 @@ export default function StoryViewer({
     if (idx > 0) navigate(`/stories/${stories[idx - 1].id}`);
     else handleClose();
   };
+
   const goNext = () => {
     if (idx < stories.length - 1) navigate(`/stories/${stories[idx + 1].id}`);
     else handleClose();
   };
 
-  // mark seen + start image progress
+  // mark seen + progress loop for images
   useEffect(() => {
     if (!story) return;
-    onSeen(story.id);
+    onSeen(String(story.id));
     setProgress(0);
 
     const isVideo = mediaType === "video";
@@ -78,6 +78,7 @@ export default function StoryViewer({
     };
   }, [storyId, mediaType]);
 
+  // keyboard navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
@@ -99,6 +100,7 @@ export default function StoryViewer({
   return (
     <div className="storyOverlay" onClick={handleClose}>
       <div className="storyChrome" onClick={(e) => e.stopPropagation()}>
+        {/* Progress bar */}
         <div className="progress">
           <div
             className="progressFill"
@@ -106,6 +108,7 @@ export default function StoryViewer({
           />
         </div>
 
+        {/* Top bar */}
         <div className="topBar">
           <button
             type="button"
@@ -121,25 +124,29 @@ export default function StoryViewer({
 
           <div className="muted tiny">{story.username}</div>
 
-          {/* Delete button */}
-          <button
-            type="button"
-            className="iconBtn danger"
-            onClick={async (e) => {
-              e.stopPropagation();
-              if (!story?.id || !onDeleteStory) return;
-              const nextHas = idx < stories.length - 1;
-              await onDeleteStory(story.id);
-              if (nextHas) navigate(`/stories/${stories[idx + 1]?.id}`);
-              else handleClose();
-            }}
-            aria-label="Delete story"
-            title="Delete story"
-          >
-            🗑️
-          </button>
+          {onDeleteStory && (
+            <button
+              type="button"
+              className="iconBtn danger"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const nextHas = idx < stories.length - 1;
+                try {
+                  await onDeleteStory(String(story.id));
+                } finally {
+                  if (nextHas) navigate(`/stories/${stories[idx + 1]?.id}`);
+                  else handleClose();
+                }
+              }}
+              aria-label="Delete story"
+              title="Delete story"
+            >
+              🗑️
+            </button>
+          )}
         </div>
 
+        {/* Media */}
         <div className="storyStage">
           {mediaType === "video" ? (
             <video
@@ -157,6 +164,7 @@ export default function StoryViewer({
           {story.text ? <div className="storyCaption">{story.text}</div> : null}
         </div>
 
+        {/* Tap zones */}
         <div className="navBtns">
           <button
             type="button"

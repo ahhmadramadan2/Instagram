@@ -273,6 +273,7 @@ body{
   width:100%;
   top:0;
   gap: 12px;
+  z-index: 44;
 }
 .storiesBar::-webkit-scrollbar{ display:none; }
 
@@ -285,7 +286,7 @@ body{
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  width: 84px;                      /* match your circle + label width */
+  width: 76px;                      /* match your circle + label width */
 }
 
 .storiesBar .avatar{
@@ -299,8 +300,8 @@ body{
 .storiesBar .avatar.md{ width:40px; height:40px; }
 
 .storyRing .avatar.lg {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   border-radius: 999px;
   object-fit: cover;
   display: block;
@@ -338,7 +339,7 @@ body{
 .storyOverlay{
   position:fixed; inset:0;
   background:rgba(0,0,0,.85);
-  display:grid; place-items:center; z-index:1000;
+  display:grid; place-items:center; z-index:2000;
 }
 .storyChrome{ position:relative; }
 .storyChrome{
@@ -463,7 +464,7 @@ body{
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0,0,0,.12);
   padding: 6px;
-  z-index: 1000;
+  z-index: 1500;
 }
 
 .menuItem {
@@ -506,5 +507,6 @@ body{
   padding: 2px 6px;
   line-height: 1;
   cursor: pointer;
+  pointer-events: auto;
 }
 

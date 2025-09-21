@@ -23,6 +23,7 @@ export type Story = {
   seen?: boolean;
   createdAt: number;
   durationMs?: number;
+  url?: string;
 };
 
 export type Toggle = (id: string) => void;
